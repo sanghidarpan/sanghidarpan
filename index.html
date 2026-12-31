@@ -303,7 +303,16 @@
     return parts.join(' | ');
   }
 
+  function isPhone() {
+    return window.matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
   function openEdition(ed) {
+    if (isPhone()) {
+      // Phones: let the browser's own PDF viewer handle it
+      window.open(ed.file, '_blank', 'noopener');
+      return;
+    }
     document.getElementById('viewerName').textContent = `${ed.title || 'संघी दर्पण'} — ${fmtDate(ed.date)}`;
     document.getElementById('newTab').href = ed.file;
     frame.src = ed.file + '#toolbar=1';
