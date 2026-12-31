@@ -1,0 +1,40 @@
+name: Build edition index
+
+on:
+  push:
+    paths:
+      - 'editions/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate editions.json from PDF filenames
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          items = []
+          for f in os.listdir('editions'):
+              m = re.match(r'(\d{4}-\d{2}-\d{2})(?:_(.+))?\.pdf$', f, re.I)
+              if not m:
+                  continue
+              title = (m.group(2) or 'Sanghi Darpan').replace('-', ' ').replace('_', ' ')
+              items.append({"date": m.group(1), "title": title, "file": "editions/" + f})
+          items.sort(key=lambda x: x["date"], reverse=True)
+          with open('editions.json', 'w', encoding='utf-8') as out:
+              json.dump(items, out, indent=2, ensure_ascii=False)
+          print(f"{len(items)} editions indexed")
+          EOF
+
+      - name: Commit updated index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editions.json
+          git diff --cached --quiet || (git commit -m "Update edition index" && git push)
