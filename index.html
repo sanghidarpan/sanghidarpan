@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanghi Darpan</title>
+<style>
+  :root { --bg:#f6f3ee; --ink:#1d1d1f; --accent:#8b1e2d; --card:#fff; --muted:#6b6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { text-align:center; padding:2.5rem 1rem 1rem; }
+  header h1 { margin:0; font-family: Georgia, "Times New Roman", serif; font-size:2.6rem; color:var(--accent); }
+  header p { margin:.4rem 0 0; color:var(--muted); }
+  main { max-width:960px; margin:0 auto; padding:1rem; }
+  .status { text-align:center; color:var(--muted); padding:2rem; }
+  .year { margin:2rem 0 .8rem; font-family: Georgia, serif; color:var(--accent); border-bottom:1px solid #ddd; padding-bottom:.3rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
+  .card { background:var(--card); border:none; border-radius:10px; padding:1.2rem; text-align:left; cursor:pointer;
+          box-shadow:0 1px 3px rgba(0,0,0,.08); font:inherit; color:inherit; transition:transform .15s, box-shadow .15s; }
+  .card:hover, .card:focus-visible { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.12); outline:none; }
+  .card .date { font-size:1.05rem; font-weight:600; }
+  .card .title { color:var(--muted); font-size:.9rem; margin-top:.3rem; }
+  .card .open { color:var(--accent); font-size:.85rem; margin-top:.8rem; }
+
+  /* Viewer */
+  .viewer { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; z-index:10; }
+  .viewer.open { display:flex; align-items:center; justify-content:center; }
+  .panel { background:#fff; width:min(1000px,96vw); height:92vh; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; }
+  .viewer.full .panel { width:100vw; height:100vh; border-radius:0; }
+  .bar { display:flex; align-items:center; gap:.5rem; padding:.5rem .8rem; background:#222; color:#fff; }
+  .bar .name { flex:1; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar a, .bar button { background:#444; color:#fff; border:none; border-radius:6px; padding:.4rem .7rem; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .bar a:hover, .bar button:hover { background:#666; }
+  .panel iframe { flex:1; border:0; width:100%; }
+  @media (max-width:600px) { header h1 { font-size:2rem; } .bar .name { display:none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sanghi Darpan</h1>
+  <p>Select an edition to read</p>
+</header>
+
+<main>
+  <div id="list" class="status">Loading editions…</div>
+</main>
+
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="Edition viewer">
+  <div class="panel">
+    <div class="bar">
+      <span class="name" id="viewerName"></span>
+      <button id="fullBtn" type="button">Full screen</button>
+      <a id="newTab" target="_blank" rel="noopener">Open in new tab</a>
+      <button id="closeBtn" type="button">✕ Close</button>
+    </div>
+    <iframe id="frame" title="PDF viewer"></iframe>
+  </div>
+</div>
+
+<script>
+  const list     = document.getElementById('list');
+  const viewer   = document.getElementById('viewer');
+  const frame    = document.getElementById('frame');
+  const fullBtn  = document.getElementById('fullBtn');
+  const closeBtn = document.getElementById('closeBtn');
+
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function openEdition(ed) {
+    document.getElementById('viewerName').textContent = `${ed.title} — ${fmtDate(ed.date)}`;
+    document.getElementById('newTab').href = ed.file;
+    frame.src = ed.file + '#toolbar=1';
+    viewer.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeViewer() {
+    viewer.classList.remove('open', 'full');
+    fullBtn.textContent = 'Full screen';
+    frame.src = 'about:blank';
+    document.body.style.overflow = '';
+  }
+
+  fullBtn.onclick = () => {
+    viewer.classList.toggle('full');
+    fullBtn.textContent = viewer.classList.contains('full') ? 'Exit full screen' : 'Full screen';
+  };
+  closeBtn.onclick = closeViewer;
+  viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+
+  async function load() {
+    try {
+      const res = await fetch('editions.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const editions = await res.json();
+
+      if (!editions.length) {
+        list.textContent = 'No editions published yet.';
+        return;
+      }
+
+      editions.sort((a, b) => b.date.localeCompare(a.date)); // newest first
+      list.className = '';
+      list.innerHTML = '';
+
+      let currentYear = null, grid = null;
+      for (const ed of editions) {
+        const year = ed.date.slice(0, 4);
+        if (year !== currentYear) {
+          currentYear = year;
+          const h = document.createElement('h2');
+          h.className = 'year';
+          h.textContent = year;
+          list.appendChild(h);
+          grid = document.createElement('div');
+          grid.className = 'grid';
+          list.appendChild(grid);
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'card';
+        btn.type = 'button';
+        btn.innerHTML = '<div class="date"></div><div class="title"></div><div class="open">Read →</div>';
+        btn.querySelector('.date').textContent = fmtDate(ed.date);
+        btn.querySelector('.title').textContent = ed.title || 'Sanghi Darpan';
+        btn.onclick = () => openEdition(ed);
+        grid.appendChild(btn);
+      }
+    } catch (err) {
+      list.className = 'status';
+      list.textContent = 'Could not load editions. Check that editions.json exists.';
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>
