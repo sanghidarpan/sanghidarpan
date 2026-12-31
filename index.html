@@ -1,60 +1,265 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanghi Darpan</title>
+<title>संघी दर्पण | Sanghi Darpan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Yatra+One&display=swap">
 <style>
-  :root { --bg:#f6f3ee; --ink:#1d1d1f; --accent:#8b1e2d; --card:#fff; --muted:#6b6b6b; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { text-align:center; padding:2.5rem 1rem 1rem; }
-  header h1 { margin:0; font-family: Georgia, "Times New Roman", serif; font-size:2.6rem; color:var(--accent); }
-  header p { margin:.4rem 0 0; color:var(--muted); }
-  main { max-width:960px; margin:0 auto; padding:1rem; }
-  .status { text-align:center; color:var(--muted); padding:2rem; }
-  .year { margin:2rem 0 .8rem; font-family: Georgia, serif; color:var(--accent); border-bottom:1px solid #ddd; padding-bottom:.3rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
-  .card { background:var(--card); border:none; border-radius:10px; padding:1.2rem; text-align:left; cursor:pointer;
-          box-shadow:0 1px 3px rgba(0,0,0,.08); font:inherit; color:inherit; transition:transform .15s, box-shadow .15s; }
-  .card:hover, .card:focus-visible { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.12); outline:none; }
-  .card .date { font-size:1.05rem; font-weight:600; }
-  .card .title { color:var(--muted); font-size:.9rem; margin-top:.3rem; }
-  .card .open { color:var(--accent); font-size:.85rem; margin-top:.8rem; }
+  :root {
+    --bg: #fbf5e9;        /* warm cream, like the paper */
+    --ink: #1f1f1f;
+    --red: #c8102e;       /* masthead title and section bars */
+    --navy: #1d3a7a;      /* tagline, rules, editor box */
+    --saffron: #e8862a;   /* editor heading accent */
+    --muted: #6b5d4f;
+    --card: #ffffff;
+  }
 
-  /* Viewer */
-  .viewer { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; z-index:10; }
-  .viewer.open { display:flex; align-items:center; justify-content:center; }
-  .panel { background:#fff; width:min(1000px,96vw); height:92vh; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; }
-  .viewer.full .panel { width:100vw; height:100vh; border-radius:0; }
-  .bar { display:flex; align-items:center; gap:.5rem; padding:.5rem .8rem; background:#222; color:#fff; }
-  .bar .name { flex:1; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bar a, .bar button { background:#444; color:#fff; border:none; border-radius:6px; padding:.4rem .7rem; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; white-space:nowrap; }
-  .bar a:hover, .bar button:hover { background:#666; }
-  .panel iframe { flex:1; border:0; width:100%; }
-  @media (max-width:600px) { header h1 { font-size:2rem; } .bar .name { display:none; } }
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    border-top: 3px solid var(--red);
+    border-bottom: 1px solid var(--navy);
+    background: var(--bg);
+    padding: 1rem 1rem .6rem;
+  }
+  .mast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .emblem {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+  }
+  .mast-title { text-align: center; }
+  .mast-title h1 {
+    font-family: "Yatra One", "Noto Sans Devanagari", serif;
+    font-size: 3.6rem;
+    color: var(--red);
+    margin: 0;
+    line-height: 1.1;
+  }
+  .tagline {
+    color: var(--navy);
+    font-weight: 600;
+    margin: .2rem 0 0;
+  }
+  .mast-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .4rem;
+    max-width: 960px;
+    margin: .8rem auto 0;
+    padding-top: .4rem;
+    border-top: 1px solid var(--navy);
+    color: var(--navy);
+    font-size: .95rem;
+  }
+
+  /* ---------- Main ---------- */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  .status {
+    text-align: center;
+    color: var(--muted);
+    padding: 2rem;
+  }
+  .year {
+    margin: 2rem 0 .8rem;
+    font-family: "Yatra One", "Noto Sans Devanagari", serif;
+    font-weight: 400;
+    color: var(--navy);
+    border-bottom: 2px solid var(--saffron);
+    padding-bottom: .3rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ---------- Edition cards ---------- */
+  .card {
+    background: var(--card);
+    border: none;
+    border-top: 4px solid var(--red);
+    border-radius: 6px;
+    padding: 1.1rem 1.2rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    font: inherit;
+    color: inherit;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+    outline: none;
+  }
+  .card .date {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .card .title {
+    color: var(--navy);
+    font-size: .9rem;
+    margin-top: .3rem;
+  }
+  .card .meta {
+    color: var(--muted);
+    font-size: .8rem;
+    margin-top: .25rem;
+  }
+  .card .open {
+    color: var(--red);
+    font-size: .85rem;
+    font-weight: 600;
+    margin-top: .8rem;
+  }
+
+  /* ---------- Viewer ---------- */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    display: none;
+    z-index: 10;
+  }
+  .viewer.open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel {
+    background: #fff;
+    width: min(1000px, 96vw);
+    height: 92vh;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .viewer.full .panel {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .8rem;
+    background: var(--navy);
+    color: #fff;
+  }
+  .bar .name {
+    flex: 1;
+    font-size: .95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar a,
+  .bar button {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: .4rem .7rem;
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .bar a:hover,
+  .bar button:hover { background: var(--red); }
+  .panel iframe {
+    flex: 1;
+    border: 0;
+    width: 100%;
+  }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    text-align: center;
+    color: var(--navy);
+    font-size: .85rem;
+    padding: 1.5rem 1rem;
+    border-top: 1px solid var(--navy);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .emblem { width: 60px; height: 60px; }
+    .mast-title h1 { font-size: 2.4rem; }
+    .tagline { font-size: .8rem; }
+    .bar .name { display: none; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Sanghi Darpan</h1>
-  <p>Select an edition to read</p>
+<header class="masthead">
+  <div class="mast-row">
+    <img src="assets/logo-left.png" alt="" class="emblem">
+    <div class="mast-title">
+      <h1>संघी दर्पण</h1>
+      <p class="tagline">अनेक जातियाँ, एक विचार, सनातन संस्कृति सबका आधार!</p>
+    </div>
+    <img src="assets/logo-right.png" alt="" class="emblem">
+  </div>
+  <div class="mast-bar">
+    <span>हैदराबाद | परिवारिक त्रैमासिक पत्रिका</span>
+    <span>Sanghi Darpan</span>
+  </div>
 </header>
 
 <main>
-  <div id="list" class="status">Loading editions…</div>
+  <div id="list" class="status">लोड हो रहा है…</div>
 </main>
 
-<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="Edition viewer">
+<footer class="foot">
+  'संघी दर्पण' हैदराबाद · Regn. No. 8157 / 2000 · स्थापना वर्ष 1975 · संघी समिति हैदराबाद
+</footer>
+
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="संस्करण दर्शक">
   <div class="panel">
     <div class="bar">
       <span class="name" id="viewerName"></span>
-      <button id="fullBtn" type="button">Full screen</button>
-      <a id="newTab" target="_blank" rel="noopener">Open in new tab</a>
-      <button id="closeBtn" type="button">✕ Close</button>
+      <button id="fullBtn" type="button">पूर्ण स्क्रीन</button>
+      <a id="newTab" target="_blank" rel="noopener">नए टैब में खोलें</a>
+      <button id="closeBtn" type="button">✕ बंद करें</button>
     </div>
-    <iframe id="frame" title="PDF viewer"></iframe>
+    <iframe id="frame" title="PDF दर्शक"></iframe>
   </div>
 </div>
 
@@ -67,11 +272,19 @@
 
   function fmtDate(iso) {
     const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function metaLine(ed) {
+    const parts = [];
+    if (ed.pages)  parts.push(`पृष्ठ : ${ed.pages}`);
+    if (ed.volume) parts.push(`वर्ष : ${ed.volume}`);
+    if (ed.issue)  parts.push(`अंक : ${ed.issue}`);
+    return parts.join(' | ');
   }
 
   function openEdition(ed) {
-    document.getElementById('viewerName').textContent = `${ed.title} — ${fmtDate(ed.date)}`;
+    document.getElementById('viewerName').textContent = `${ed.title || 'संघी दर्पण'} — ${fmtDate(ed.date)}`;
     document.getElementById('newTab').href = ed.file;
     frame.src = ed.file + '#toolbar=1';
     viewer.classList.add('open');
@@ -80,14 +293,14 @@
 
   function closeViewer() {
     viewer.classList.remove('open', 'full');
-    fullBtn.textContent = 'Full screen';
+    fullBtn.textContent = 'पूर्ण स्क्रीन';
     frame.src = 'about:blank';
     document.body.style.overflow = '';
   }
 
   fullBtn.onclick = () => {
     viewer.classList.toggle('full');
-    fullBtn.textContent = viewer.classList.contains('full') ? 'Exit full screen' : 'Full screen';
+    fullBtn.textContent = viewer.classList.contains('full') ? 'स्क्रीन छोटी करें' : 'पूर्ण स्क्रीन';
   };
   closeBtn.onclick = closeViewer;
   viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
@@ -100,7 +313,7 @@
       const editions = await res.json();
 
       if (!editions.length) {
-        list.textContent = 'No editions published yet.';
+        list.textContent = 'अभी कोई संस्करण प्रकाशित नहीं हुआ है।';
         return;
       }
 
@@ -125,15 +338,20 @@
         const btn = document.createElement('button');
         btn.className = 'card';
         btn.type = 'button';
-        btn.innerHTML = '<div class="date"></div><div class="title"></div><div class="open">Read →</div>';
+        btn.innerHTML =
+          '<div class="date"></div>' +
+          '<div class="title"></div>' +
+          '<div class="meta"></div>' +
+          '<div class="open">पढ़ें →</div>';
         btn.querySelector('.date').textContent = fmtDate(ed.date);
-        btn.querySelector('.title').textContent = ed.title || 'Sanghi Darpan';
+        btn.querySelector('.title').textContent = ed.title || 'संघी दर्पण';
+        btn.querySelector('.meta').textContent = metaLine(ed);
         btn.onclick = () => openEdition(ed);
         grid.appendChild(btn);
       }
     } catch (err) {
       list.className = 'status';
-      list.textContent = 'Could not load editions. Check that editions.json exists.';
+      list.textContent = 'संस्करण लोड नहीं हो सके। editions.json जाँचें।';
     }
   }
 
